@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Web de Gestion de Biblioteca Escolar | Unidad Educativa Daule</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       ENCABEZADO INSTITUCIONAL
+       ============================================================ -->
+  <header class="encabezado">
+    <div class="encabezado__contenido">
+      <div class="encabezado__marca">
+        <h1 class="encabezado__titulo">Biblioteca Escolar</h1>
+        <p class="encabezado__subtitulo">Unidad Educativa Daule &mdash; Sistema de Gestion de Prestamos y Devoluciones</p>
+      </div>
+      <div class="encabezado__sesion">
+        <span class="sesion__usuario">Bibliotecario/a</span>
+        <span class="sesion__fecha" id="fechaActual">--/--/----</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       NAVEGACION PRINCIPAL
+       Cada enlace apunta a una seccion del sistema.
+       ============================================================ -->
+  <nav class="navegacion" aria-label="Navegacion principal">
+    <ul class="navegacion__lista">
+      <li><a class="navegacion__enlace navegacion__enlace--activo" href="#panel">Panel</a></li>
+      <li><a class="navegacion__enlace" href="#libros">Libros</a></li>
+      <li><a class="navegacion__enlace" href="#prestamos">Prestamos</a></li>
+      <li><a class="navegacion__enlace" href="#devoluciones">Devoluciones</a></li>
+      <li><a class="navegacion__enlace" href="#historial">Historial / Informes</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL
+       ============================================================ -->
+  <main class="contenido">
+
+    <!-- ---------- SECCION: PANEL DE RESUMEN ---------- -->
+    <section id="panel" class="seccion">
+      <h2 class="seccion__titulo">Panel de resumen</h2>
+      <p class="seccion__descripcion">
+        Vista general del estado de la biblioteca: ejemplares registrados, prestamos vigentes
+        y devoluciones pendientes.
+      </p>
+
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <h3 class="tarjeta__titulo">Ejemplares registrados</h3>
+          <p class="tarjeta__valor" id="totalLibros">0</p>
+        </article>
+        <article class="tarjeta">
+          <h3 class="tarjeta__titulo">Prestamos vigentes</h3>
+          <p class="tarjeta__valor" id="totalPrestamos">0</p>
+        </article>
+        <article class="tarjeta">
+          <h3 class="tarjeta__titulo">Devoluciones pendientes</h3>
+          <p class="tarjeta__valor" id="totalPendientes">0</p>
+        </article>
+        <article class="tarjeta">
+          <h3 class="tarjeta__titulo">Devoluciones con retraso</h3>
+          <p class="tarjeta__valor" id="totalRetrasos">0</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- SECCION: GESTION DE LIBROS ---------- -->
+    <section id="libros" class="seccion">
+      <h2 class="seccion__titulo">Registro de libros disponibles</h2>
+      <p class="seccion__descripcion">
+        Catalogo de ejemplares de la biblioteca. Registre nuevos titulos y consulte la
+        disponibilidad de cada uno.
+      </p>
+
+      <!-- Formulario para dar de alta un libro -->
+      <form class="formulario" id="formLibro" autocomplete="off">
+        <fieldset class="formulario__grupo">
+          <legend class="formulario__leyenda">Registrar un nuevo libro</legend>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="libroCodigo">Codigo</label>
+            <input class="campo__control" type="text" id="libroCodigo" name="codigo" placeholder="Ej. BBL-109 (opcional)">
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="libroTitulo">Titulo</label>
+            <input class="campo__control" type="text" id="libroTitulo" name="titulo" placeholder="Ej. Huasipungo" required>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="libroAutor">Autor</label>
+            <input class="campo__control" type="text" id="libroAutor" name="autor" placeholder="Ej.Jorge Icaza" required>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="libroCategoria">Categoria</label>
+            <select class="campo__control" id="libroCategoria" name="categoria" required>
+              <option value="">Seleccione una categoria</option>
+              <option value="Literatura">Literatura</option>
+              <option value="Ciencias">Ciencias</option>
+              <option value="Matematicas">Matematicas</option>
+              <option value="Historia">Historia</option>
+              <option value="Consulta">Consulta</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="libroEjemplares">Ejemplares</label>
+            <input class="campo__control" type="number" id="libroEjemplares" name="ejemplares" min="1" value="1" required>
+          </div>
+
+          <div class="formulario__acciones">
+            <button class="boton boton--primario" type="submit">Registrar libro</button>
+            <button class="boton boton--secundario" type="reset">Limpiar</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- Buscador y tabla de libros -->
+      <div class="panel-tabla">
+        <div class="panel-tabla__cabecera">
+          <h3 class="panel-tabla__titulo">Catalogo</h3>
+          <input class="campo__control campo__control--busqueda" type="search" id="buscarLibro" placeholder="Buscar por titulo, autor o codigo...">
+        </div>
+
+        <table class="tabla" id="tablaLibros">
+          <thead class="tabla__cabecera">
+            <tr>
+              <th>Codigo</th>
+              <th>Titulo</th>
+              <th>Autor</th>
+              <th>Categoria</th>
+              <th>Disponibles</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="tabla__cuerpo">
+            <!-- Las filas se generan dinamicamente desde js/app.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- SECCION: REGISTRO DE PRESTAMOS ---------- -->
+    <section id="prestamos" class="seccion">
+      <h2 class="seccion__titulo">Registro de prestamos</h2>
+      <p class="seccion__descripcion">
+        Asigne un ejemplar a un estudiante. El sistema descuenta el ejemplar del catalogo
+        y crea el registro de seguimiento.
+      </p>
+
+      <form class="formulario" id="formPrestamo" autocomplete="off">
+        <fieldset class="formulario__grupo">
+          <legend class="formulario__leyenda">Nuevo prestamo</legend>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="prestamoEstudiante">Nombre del estudiante</label>
+            <input class="campo__control" type="text" id="prestamoEstudiante" name="estudiante" placeholder="Nombres y apellidos" required>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="prestamoCurso">Curso / Paralelo</label>
+            <input class="campo__control" type="text" id="prestamoCurso" name="curso" placeholder="Ej. 3ro BGU 'B'" required>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="prestamoLibro">Libro</label>
+            <select class="campo__control" id="prestamoLibro" name="libro" required>
+              <option value="">Seleccione un libro disponible</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="prestamoFechaSalida">Fecha de prestamo</label>
+            <input class="campo__control" type="date" id="prestamoFechaSalida" name="fechaSalida" required>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="prestamoFechaEntrega">Fecha de devolucion pactada</label>
+            <input class="campo__control" type="date" id="prestamoFechaEntrega" name="fechaEntrega" required>
+          </div>
+
+          <div class="formulario__acciones">
+            <button class="boton boton--primario" type="submit">Registrar prestamo</button>
+            <button class="boton boton--secundario" type="reset">Limpiar</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="panel-tabla">
+        <h3 class="panel-tabla__titulo">Prestamos vigentes</h3>
+        <table class="tabla" id="tablaPrestamos">
+          <thead class="tabla__cabecera">
+            <tr>
+              <th>N. de prestamo</th>
+              <th>Estudiante</th>
+              <th>Curso</th>
+              <th>Libro</th>
+              <th>Fecha de prestamo</th>
+              <th>Devolucion pactada</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="tabla__cuerpo">
+            <!-- Las filas se generan dinamicamente desde js/app.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- SECCION: DEVOLUCIONES ---------- -->
+    <section id="devoluciones" class="seccion">
+      <h2 class="seccion__titulo">Registro de devoluciones</h2>
+      <p class="seccion__descripcion">
+        Registre la entrega del ejemplar. El sistema calcula automaticamente si la devolucion
+        se realizo a tiempo o con retraso.
+      </p>
+
+      <form class="formulario" id="formDevolucion" autocomplete="off">
+        <fieldset class="formulario__grupo">
+          <legend class="formulario__leyenda">Registrar devolucion</legend>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="devolucionPrestamo">Prestamo a cerrar</label>
+            <select class="campo__control" id="devolucionPrestamo" name="prestamo" required>
+              <option value="">Seleccione un prestamo vigente</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="devolucionFecha">Fecha de devolucion real</label>
+            <input class="campo__control" type="date" id="devolucionFecha" name="fechaDevolucion" required>
+          </div>
+
+          <div class="campo campo--ancho">
+            <label class="campo__etiqueta" for="devolucionObservaciones">Observaciones (opcional)</label>
+            <textarea class="campo__control" id="devolucionObservaciones" name="observaciones" rows="3" placeholder="Estado del ejemplar, incidencias, etc."></textarea>
+          </div>
+
+          <div class="formulario__acciones">
+            <button class="boton boton--primario" type="submit">Registrar devolucion</button>
+            <button class="boton boton--secundario" type="reset">Limpiar</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ---------- SECCION: HISTORIAL E INFORMES ---------- -->
+    <section id="historial" class="seccion">
+      <h2 class="seccion__titulo">Historial e informes</h2>
+      <p class="seccion__descripcion">
+        Seguimiento completo de todos los movimientos registrados en la biblioteca.
+      </p>
+
+      <div class="filtros">
+        <div class="campo">
+          <label class="campo__etiqueta" for="filtroEstado">Filtrar por estado</label>
+          <select class="campo__control" id="filtroEstado">
+            <option value="">Todos los movimientos</option>
+            <option value="Prestado">Prestado</option>
+            <option value="Devuelto">Devuelto</option>
+            <option value="Devuelto con retraso">Devuelto con retraso</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="filtroEstudiante">Buscar estudiante</label>
+          <input class="campo__control" type="search" id="filtroEstudiante" placeholder="Nombre del estudiante...">
+        </div>
+        <div class="campo campo--accion">
+          <button class="boton boton--secundario" type="button" id="btnExportar">Exportar informe</button>
+        </div>
+      </div>
+
+      <table class="tabla" id="tablaHistorial">
+        <thead class="tabla__cabecera">
+          <tr>
+            <th>N. de prestamo</th>
+            <th>Estudiante</th>
+            <th>Curso</th>
+            <th>Libro</th>
+            <th>Fecha de prestamo</th>
+            <th>Devolucion pactada</th>
+            <th>Fecha de devolucion</th>
+            <th>Estado</th>
+            <th>Observaciones</th>
+          </tr>
+        </thead>
+        <tbody class="tabla__cuerpo">
+          <!-- Las filas se generan dinamicamente desde js/app.js -->
+        </tbody>
+      </table>
+
+      <div class="informe-resumen" id="informeResumen">
+        <!-- El resumen se genera dinamicamente desde js/app.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       PIE DE PAGINA
+       ============================================================ -->
+  <footer class="pie">
+    <p class="pie__texto">
+      Sistema Web de Gestion de Biblioteca Escolar &mdash; Unidad Educativa Daule<br>
+      Proyecto de grado &middot; Entorno de desarrollo: Visual Studio Code
+    </p>
+  </footer>
+
+  <!-- Modulo de datos y logica de ejemplo (prototipo funcional) -->
+  <script src="js/app.js"></script>
+
+</body>
+</html>
